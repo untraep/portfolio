@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfólio de Fernando Untra — Editor de Vídeo e Motion Designer">
+  <meta property="og:title" content="Untra — Editor de Vídeo & Motion Design">
+  <meta property="og:description" content="Edição com ritmo, retenção e acabamento cinematográfico.">
+  <meta property="og:type" content="website">
+  <title>Untra — Editor de Vídeo & Motion Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts Archivo variable -->
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+  <!-- Accessibility skip link -->
+  <a href="#trabalhos" class="skip-link">Pular para os trabalhos</a>
+
+  <!-- Overlay de transição cinematográfica -->
+  <div class="cut-overlay" id="cutOverlay" aria-hidden="true">
+    <div class="cut-overlay__faixa"></div>
+  </div>
+
+  <!-- HEADER FIXO -->
+  <header class="header" id="header" role="banner">
+    <div class="header__inner">
+      <a href="#inicio" class="header__marca" aria-label="Voltar ao início">UNTRA</a>
+      <div class="header__hud" aria-label="Timecode de rolagem">
+        <span class="header__dot" aria-hidden="true"></span>
+        <span class="header__timecode" id="headerTimecode">00:00:00:00</span>
+      </div>
+      <nav class="header__nav" aria-label="Navegação principal">
+        <a href="#trabalhos" class="header__nav-link" data-section="trabalhos">Trabalhos</a>
+        <a href="#sobre" class="header__nav-link" data-section="sobre">Sobre</a>
+        <a href="#contato" class="header__nav-link" data-section="contato">Contato</a>
+      </nav>
+    </div>
+    <div class="header__playhead" id="headerPlayhead" aria-hidden="true"></div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+         SEÇÃO 1: HERO / ABERTURA
+    ============================================================ -->
+    <section id="inicio" class="hero" aria-label="Abertura — Untra">
+
+      <!-- Grade HUD de fundo -->
+      <div class="hero__grid" aria-hidden="true"></div>
+      <!-- Brilho radial vermelho -->
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="hero__inner">
+
+        <!-- ESQUERDA: Texto -->
+        <div class="hero__texto">
+          <p class="hero__pretitulo" aria-hidden="true">
+            <span class="hero__pretitulo-linha"></span>
+            <span>Editor de Vídeo & Motion Design</span>
+          </p>
+          <h1 class="hero__titulo" aria-label="Untra Fernando">
+            <span class="hero__titulo-linha" aria-hidden="true">
+              <span class="hero__titulo-palavra" id="heroNome1">UNTRA</span>
+            </span>
+            <span class="hero__titulo-linha hero__titulo-linha--indent" aria-hidden="true">
+              <span class="hero__titulo-palavra" id="heroNome2">FERNANDO</span>
+            </span>
+          </h1>
+          <p class="hero__descricao" id="heroDescricao">
+            Edição com ritmo, retenção e acabamento cinematográfico para marcas, criadores e projetos comerciais.
+          </p>
+          <div class="hero__ctas">
+            <a href="#trabalhos" class="btn btn--primario btn--pill" id="heroCta" data-section="trabalhos">
+              <span>Ver trabalhos</span>
+              <i data-lucide="arrow-down-right" class="btn__icone" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- DIREITA: Retrato + HUD -->
+        <div class="hero__visual">
+          <!-- Retrato -->
+          <div class="hero__retrato-wrap" id="heroRetratoWrap">
+            <img
+              class="hero__retrato"
+              id="heroRetrato"
+              src=""
+              alt="Fernando Untra — Editor de Vídeo e Motion Designer"
+              loading="eager"
+            >
+            <!-- Placeholder quando sem imagem -->
+            <div class="hero__retrato-placeholder" id="heroRetratoPlaceholder" aria-hidden="true">
+              <div class="hero__retrato-placeholder-inner">
+                <i data-lucide="user" style="width:64px;height:64px;opacity:.3"></i>
+              </div>
+            </div>
+            <!-- Degradê de máscara -->
+            <div class="hero__retrato-mascara" aria-hidden="true"></div>
+          </div>
+
+          <!-- HUD / Visor de câmera -->
+          <div class="hero__hud" aria-hidden="true">
+            <!-- Cantoneiras -->
+            <span class="hud__canto hud__canto--tl"></span>
+            <span class="hud__canto hud__canto--tr"></span>
+            <span class="hud__canto hud__canto--bl"></span>
+            <span class="hud__canto hud__canto--br"></span>
+            <!-- REC indicator -->
+            <div class="hud__rec">
+              <span class="hud__rec-dot"></span>
+              <span class="hud__rec-label">REC</span>
+            </div>
+            <!-- Timecode -->
+            <div class="hud__timecode" id="hudTimecode">00:00:00:00</div>
+          </div>
+
+          <!-- Adesivo rotacionado -->
+          <div class="hero__adesivo" aria-hidden="true">
+            <span>Video Editor</span>
+            <span class="hero__adesivo-sep">&amp;</span>
+            <span>Motion</span>
+          </div>
+
+          <!-- Selo circular giratório -->
+          <div class="hero__selo" aria-hidden="true">
+            <svg class="hero__selo-svg" id="seloSvg" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <path id="seloCirculo" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
+              </defs>
+              <text class="hero__selo-texto">
+                <textPath href="#seloCirculo" startOffset="0%">
+                  MOTION DESIGN · VIDEO EDITING · MOTION DESIGN · VIDEO EDITING ·
+                </textPath>
+              </text>
+            </svg>
+            <!-- Disco central -->
+            <div class="hero__selo-disco">
+              <i data-lucide="play" aria-hidden="true" style="width:20px;height:20px;fill:currentColor"></i>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Cruzeta de registro -->
+      <div class="crosshair crosshair--bl" aria-hidden="true"></div>
+      <div class="crosshair crosshair--br" aria-hidden="true"></div>
+
+      <!-- Corte diagonal + Marquee -->
+      <div class="hero__corte" aria-hidden="true">
+        <div class="hero__marquee-wrap">
+          <div class="hero__marquee" id="heroMarquee">
+            <!-- Itens injetados pelo JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO 2: TRABALHOS
+    ============================================================ -->
+    <section id="trabalhos" class="trabalhos" aria-label="Portfólio de trabalhos">
+
+      <!-- Cruzetas de registro -->
+      <div class="crosshair crosshair--tl" aria-hidden="true"></div>
+      <div class="crosshair crosshair--tr" aria-hidden="true"></div>
+
+      <div class="trabalhos__header">
+        <div class="trabalhos__header-inner">
+          <h2 class="secao-titulo" id="trabalhosTitulo">TRABALHOS</h2>
+          <!-- Menu âncora por categorias — injetado pelo JS -->
+          <nav class="trabalhos__filtros" id="trabalhosFiltros" aria-label="Filtrar por categoria"></nav>
+        </div>
+      </div>
+
+      <!-- Categorias/Capítulos — injetados pelo JS -->
+      <div class="trabalhos__categorias" id="trabalhosCategorias"></div>
+
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO 3: SOBRE
+    ============================================================ -->
+    <section id="sobre" class="sobre" aria-label="Sobre Fernando Untra">
+
+      <!-- Cruzetas -->
+      <div class="crosshair crosshair--tl" aria-hidden="true"></div>
+      <div class="crosshair crosshair--tr" aria-hidden="true"></div>
+      <div class="crosshair crosshair--br" aria-hidden="true"></div>
+
+      <div class="sobre__inner">
+
+        <!-- ESQUERDA: Retrato -->
+        <div class="sobre__visual">
+          <div class="sobre__retrato-wrap" id="sobreRetratoWrap">
+            <div class="sobre__retrato-bg" aria-hidden="true"></div>
+            <img
+              class="sobre__retrato"
+              id="sobreRetrato"
+              src=""
+              alt="Fernando Untra"
+              loading="lazy"
+            >
+            <div class="sobre__retrato-placeholder" id="sobreRetratoPlaceholder" aria-hidden="true">
+              <i data-lucide="user" style="width:48px;height:48px;opacity:.3"></i>
+            </div>
+            <!-- Adesivo sobre -->
+            <div class="sobre__adesivo" aria-hidden="true">Sempre online</div>
+          </div>
+        </div>
+
+        <!-- DIREITA: Conteúdo -->
+        <div class="sobre__conteudo">
+          <h2 class="secao-titulo" id="sobreTitulo">SOBRE MIM</h2>
+
+          <!-- Bio — injetada pelo JS com <mark> nos destaques -->
+          <div class="sobre__bio" id="sobreBio"></div>
+
+          <!-- Métricas -->
+          <div class="sobre__metricas" id="sobreMetricas" aria-label="Métricas profissionais"></div>
+
+          <!-- Ferramentas -->
+          <div class="sobre__ferramentas">
+            <p class="sobre__label">Ferramentas</p>
+            <div class="sobre__pills" id="sobreFerramentas" aria-label="Ferramentas utilizadas"></div>
+          </div>
+
+          <!-- Disponibilidade -->
+          <div class="sobre__disponibilidade" id="sobreDisponibilidade">
+            <p class="sobre__label">Prazos & Disponibilidade</p>
+            <p id="sobreDisponibilidadeTexto" class="sobre__disp-texto"></p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SEÇÃO 4: CONTATO
+    ============================================================ -->
+    <section id="contato" class="contato" aria-label="Entre em contato">
+
+      <!-- Marquee dourada no topo -->
+      <div class="contato__marquee-wrap" aria-hidden="true">
+        <div class="contato__marquee" id="contatoMarquee">
+          <!-- Itens injetados pelo JS -->
+        </div>
+      </div>
+
+      <div class="contato__inner">
+
+        <!-- Caixa principal -->
+        <div class="contato__caixa">
+          <div class="contato__caixa-icone" aria-hidden="true">
+            <i data-lucide="arrow-up-right" style="width:48px;height:48px"></i>
+          </div>
+          <p class="contato__chamada" id="contatoChamada">Tem um projeto em mente?</p>
+          <p class="contato__subtexto" id="contatoSubtexto"></p>
+        </div>
+
+        <!-- E-mail gigante -->
+        <div class="contato__email-wrap">
+          <a class="contato__email" id="contatoEmailLink" href="#" aria-label="Enviar e-mail">
+            <!-- Texto dividido injetado pelo JS -->
+            <span class="contato__email-parte1" id="contatoEmailParte1"></span><wbr><span class="contato__email-parte2" id="contatoEmailParte2"></span>
+          </a>
+          <button class="btn btn--ghost" id="copiarEmailBtn" aria-label="Copiar endereço de e-mail">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span>Copiar e-mail</span>
+          </button>
+          <div class="contato__feedback" id="contatoFeedback" aria-live="polite" role="status"></div>
+        </div>
+
+        <!-- Discord -->
+        <div class="contato__discord" id="contatoDiscord">
+          <span class="contato__discord-label">Discord:</span>
+          <span class="contato__discord-nick" id="contatoDiscordNick"></span>
+          <button class="btn btn--ghost btn--sm" id="copiarDiscordBtn" aria-label="Copiar usuário Discord">
+            <i data-lucide="copy" aria-hidden="true"></i>
+          </button>
+          <div class="contato__feedback" id="contatoDiscordFeedback" aria-live="polite" role="status"></div>
+        </div>
+
+        <!-- Redes sociais + Foto secundária -->
+        <div class="contato__rodape">
+          <div class="contato__redes" id="contatoRedes" aria-label="Redes sociais"></div>
+          <div class="contato__foto-wrap" id="contatoFotoWrap">
+            <img
+              class="contato__foto"
+              id="contatoFoto"
+              src=""
+              alt="Fernando Untra"
+              loading="lazy"
+            >
+            <div class="contato__foto-placeholder" id="contatoFotoPlaceholder" aria-hidden="true">
+              <i data-lucide="user" style="width:32px;height:32px;opacity:.3"></i>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       RODAPÉ
+  ============================================================ -->
+  <footer class="rodape" role="contentinfo">
+    <div class="rodape__inner">
+      <p class="rodape__copy" id="rodapeCopy"></p>
+      <a href="#inicio" class="rodape__voltar">
+        <i data-lucide="arrow-up" aria-hidden="true"></i>
+        <span>Voltar ao início</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       MODAL PLAYER DE VÍDEO
+  ============================================================ -->
+  <dialog class="modal-player" id="modalPlayer" aria-label="Player de vídeo" aria-modal="true">
+    <div class="modal-player__inner">
+      <header class="modal-player__header">
+        <div class="modal-player__meta">
+          <span class="modal-player__categoria" id="modalCategoria"></span>
+          <span class="modal-player__ano" id="modalAno"></span>
+        </div>
+        <button class="modal-player__fechar btn btn--ghost btn--sm" id="modalFechar" aria-label="Fechar player">
+          <i data-lucide="x" aria-hidden="true"></i>
+          <span>Fechar</span>
+        </button>
+      </header>
+      <div class="modal-player__video-wrap" id="modalVideoWrap">
+        <!-- Vídeo injetado pelo JS -->
+      </div>
+      <div class="modal-player__info">
+        <h3 class="modal-player__titulo" id="modalTitulo"></h3>
+        <p class="modal-player__descricao" id="modalDescricao"></p>
+        <a class="modal-player__externo btn btn--ghost btn--sm" id="modalExterno" href="#" target="_blank" rel="noopener noreferrer" style="display:none">
+          <i data-lucide="external-link" aria-hidden="true"></i>
+          <span>Abrir no YouTube/Vimeo</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NOSCRIPT fallback -->
+  <noscript>
+    <style>
+      .hero__texto, .hero__visual, .trabalhos__header, #sobreBio,
+      #sobreMetricas, #sobreFerramentas, #contatoChamada { opacity: 1 !important; transform: none !important; }
+    </style>
+    <div style="position:fixed;bottom:0;left:0;right:0;background:#C8102E;color:#fff;text-align:center;padding:12px;font-family:sans-serif;z-index:9999">
+      JavaScript está desativado. Algumas funcionalidades não estarão disponíveis.
+    </div>
+  </noscript>
+
+  <!-- CDNs e scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="js/conteudo.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
