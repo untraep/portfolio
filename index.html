@@ -1,42 +1,58 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en" class="is-gate-locked">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfólio de Fernando Untra — Editor de Vídeo e Motion Designer">
-  <meta property="og:title" content="Untra — Editor de Vídeo & Motion Design">
-  <meta property="og:description" content="Edição com ritmo, retenção e acabamento cinematográfico.">
+  <meta name="description" id="metaDescription" content="Portfolio of Fernando Untra — Video Editor & Motion Designer">
+  <meta property="og:title" content="Untra — Video Editor & Motion Design">
+  <meta property="og:description" content="Editing with pacing, retention, and cinematic finish.">
   <meta property="og:type" content="website">
-  <title>Untra — Editor de Vídeo & Motion Design</title>
+  <title>Untra — Video Editor &amp; Motion Design</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Google Fonts Archivo variable -->
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
+<body class="is-gate-locked">
 
-  <!-- Accessibility skip link -->
-  <a href="#trabalhos" class="skip-link">Pular para os trabalhos</a>
+  <a href="#trabalhos" class="skip-link" id="skipLink">Skip to works</a>
 
-  <!-- Overlay de transição cinematográfica -->
-  <div class="cut-overlay" id="cutOverlay" aria-hidden="true">
-    <div class="cut-overlay__faixa"></div>
-  </div>
-
-  <!-- HEADER FIXO -->
+  <!-- FLOATING NAVBAR (Appears smoothly after entering portfolio) -->
   <header class="header" id="header" role="banner">
     <div class="header__inner">
-      <a href="#inicio" class="header__marca" aria-label="Voltar ao início">UNTRA</a>
-      <div class="header__hud" aria-label="Timecode de rolagem">
-        <span class="header__dot" aria-hidden="true"></span>
-        <span class="header__timecode" id="headerTimecode">00:00:00:00</span>
+      <div class="header__left">
+        <a href="#inicio" class="header__marca" id="headerMarca" aria-label="Return to entrance gate" title="Return to entrance gate">UNTRA</a>
+        <div class="header__hud" id="headerHud" aria-label="Scroll timecode">
+          <span class="header__dot" aria-hidden="true"></span>
+          <span class="header__timecode" id="headerTimecode">00:00:00:00</span>
+        </div>
       </div>
-      <nav class="header__nav" aria-label="Navegação principal">
-        <a href="#trabalhos" class="header__nav-link" data-section="trabalhos">Trabalhos</a>
-        <a href="#sobre" class="header__nav-link" data-section="sobre">Sobre</a>
-        <a href="#contato" class="header__nav-link" data-section="contato">Contato</a>
-      </nav>
+
+      <!-- Quick Mode Switcher (VIDEO | DESIGN) -->
+      <div class="header__mode-toggle" id="headerModeToggle" role="radiogroup" aria-label="Portfolio mode">
+        <button type="button" class="mode-toggle__btn is-active" data-mode="video" aria-checked="true">
+          <span class="mode-toggle__dot"></span>
+          <span class="mode-toggle__label">VIDEO</span>
+        </button>
+        <button type="button" class="mode-toggle__btn" data-mode="design" aria-checked="false">
+          <span class="mode-toggle__dot"></span>
+          <span class="mode-toggle__label">DESIGN</span>
+        </button>
+      </div>
+
+      <div class="header__right">
+        <nav class="header__nav" id="headerNav" aria-label="Main navigation">
+          <a href="#trabalhos" class="header__nav-link" id="headerNavLinkWork" data-section="trabalhos" data-i18n="navWorks">Work</a>
+          <a href="#sobre" class="header__nav-link" data-section="sobre" data-i18n="navAbout">About</a>
+          <a href="#contato" class="header__nav-link" data-section="contato" data-i18n="navContact">Contact</a>
+        </nav>
+
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Switch language">
+          <button type="button" class="lang-switch__btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-switch__btn" data-lang="pt-br" aria-pressed="false">PT</button>
+        </div>
+      </div>
     </div>
     <div class="header__playhead" id="headerPlayhead" aria-hidden="true"></div>
   </header>
@@ -44,262 +60,495 @@
   <main id="main-content">
 
     <!-- ============================================================
-         SEÇÃO 1: HERO / ABERTURA
+         SECTION 1: HERO (FULL-BLEED CINEMATIC DARK)
     ============================================================ -->
-    <section id="inicio" class="hero" aria-label="Abertura — Untra">
+    <section id="inicio" class="hero" aria-label="Opening — Untra">
 
-      <!-- Grade HUD de fundo -->
-      <div class="hero__grid" aria-hidden="true"></div>
-      <!-- Brilho radial vermelho -->
+      <!-- Full-bleed studio portrait background + Lando-style Multiverse Portal Reveal -->
+      <div class="hero__bg-wrap" id="heroVisual">
+        <!-- Ambient breathing rim light behind portrait -->
+        <div class="hero__rim-breathing" id="heroRimBreathing" aria-hidden="true"></div>
+
+        <!-- Base Reality Layer -->
+        <div class="hero__stage hero__stage--base">
+          <img
+            class="hero__bg-photo"
+            id="heroRetrato"
+            src="img/fernando.jpg"
+            alt="Fernando Untra — Video Editor & Motion Designer"
+            loading="eager"
+          >
+        </div>
+
+        <!-- Masked Alternate Universe Layer (shattered clip-path driven by cursor) -->
+        <div class="hero__rift-mask" id="heroRiftMask" aria-hidden="true">
+          <div class="hero__rift-backdrop">
+            <img class="hero__rift-img hero__rift-img--shards" id="heroRiftImg" src="img/multiverse-shards.jpg" alt="">
+            <img class="hero__rift-img hero__rift-img--void" src="img/multiverse-rift.jpg" alt="">
+          </div>
+          <div class="hero__stage hero__stage--variant">
+            <img
+              class="hero__variant-photo"
+              id="heroVariantRetrato"
+              src="img/fernando-variant.png"
+              alt=""
+              loading="eager"
+            >
+          </div>
+        </div>
+
+        <!-- 60fps Canvas: Jagged glowing multiversal cracks & floating shards -->
+        <canvas class="hero__rift-fx" id="heroRiftCanvas" aria-hidden="true"></canvas>
+
+        <div class="hero__portrait-placeholder hidden" id="heroRetratoPlaceholder" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".3">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="hero__bg-vignette" aria-hidden="true"></div>
+        <div class="hero__bg-gradient-bottom" aria-hidden="true"></div>
+        <div class="hero__spotlight" id="heroSpotlight" aria-hidden="true"></div>
+      </div>
+
+      <!-- Ambient subtle crimson glow -->
       <div class="hero__glow" aria-hidden="true"></div>
 
-      <div class="hero__inner">
+      <!-- Camera Viewfinder Corner Brackets -->
+      <div class="hero__hud" aria-hidden="true">
+        <span class="hud__bracket hud__bracket--tl"></span>
+        <span class="hud__bracket hud__bracket--tr"></span>
+        <span class="hud__bracket hud__bracket--bl"></span>
+        <span class="hud__bracket hud__bracket--br"></span>
+        <div class="hud__rec">
+          <span class="hud__rec-dot"></span>
+          <span class="hud__rec-label">REC</span>
+        </div>
+        <div class="hud__timecode" id="hudTimecode">00:00:00:00</div>
+      </div>
 
-        <!-- ESQUERDA: Texto -->
-        <div class="hero__texto">
-          <p class="hero__pretitulo" aria-hidden="true">
-            <span class="hero__pretitulo-linha"></span>
-            <span>Editor de Vídeo & Motion Design</span>
-          </p>
-          <h1 class="hero__titulo" aria-label="Untra Fernando">
-            <span class="hero__titulo-linha" aria-hidden="true">
-              <span class="hero__titulo-palavra" id="heroNome1">UNTRA</span>
-            </span>
-            <span class="hero__titulo-linha hero__titulo-linha--indent" aria-hidden="true">
-              <span class="hero__titulo-palavra" id="heroNome2">FERNANDO</span>
-            </span>
-          </h1>
-          <p class="hero__descricao" id="heroDescricao">
-            Edição com ritmo, retenção e acabamento cinematográfico para marcas, criadores e projetos comerciais.
-          </p>
-          <div class="hero__ctas">
-            <a href="#trabalhos" class="btn btn--primario btn--pill" id="heroCta" data-section="trabalhos">
-              <span>Ver trabalhos</span>
-              <i data-lucide="arrow-down-right" class="btn__icone" aria-hidden="true"></i>
+      <!-- ============================================================
+           TACTICAL SHUTTER (TRISKELION DUAL BLAST PANELS OVERLAY)
+      ============================================================ -->
+      <div class="tactical-shutter" id="tacticalShutter" aria-hidden="true">
+        <div class="shutter-panel shutter-panel--left" id="shutterLeft">
+          <div class="shutter-panel__edge"></div>
+        </div>
+        <div class="shutter-panel shutter-panel--right" id="shutterRight">
+          <div class="shutter-panel__edge"></div>
+        </div>
+        <div class="shutter-seam" id="shutterSeam">
+          <div class="shutter-seam__line"></div>
+          <div class="shutter-seam__notch shutter-seam__notch--top"></div>
+          <div class="shutter-seam__crosshair">
+            <span class="shutter-crosshair__axis"></span>
+            <span class="shutter-crosshair__ticks"></span>
+          </div>
+          <div class="shutter-seam__notch shutter-seam__notch--bottom"></div>
+        </div>
+      </div>
+
+      <!-- ============================================================
+           POSTER LATERAL SPLIT GATE (100VH LOCKED ENTRANCE)
+      ============================================================ -->
+      <div class="poster-gate" id="posterGate">
+        <!-- TOP: A PORTFOLIO BY / UNTRA ★ FERNANDO -->
+        <header class="poster-top" id="posterTop">
+          <div class="poster-top__mask">
+            <span class="poster-top__eyebrow" id="gateEyebrow">A PORTFOLIO BY</span>
+            <h1 class="poster-top__title" aria-label="Untra Fernando">
+              <span class="poster-name poster-name--untra">UNTRA</span>
+              <span class="poster-name__star" aria-hidden="true">★</span>
+              <span class="poster-name poster-name--fernando">FERNANDO</span>
+            </h1>
+          </div>
+        </header>
+
+        <!-- WINGS ROW (Flanking Fernando's portrait in the center) -->
+        <div class="poster-middle" id="posterMiddle">
+          <!-- LEFT: VIDEO WING -->
+          <aside class="poster-side poster-side--video" id="wingVideo" role="button" tabindex="0" aria-label="Enter Video Work">
+            <div class="poster-side__inner">
+              <div class="poster-side__meta">
+                <span class="poster-rec-dot" aria-hidden="true"></span>
+                <span class="poster-side__code" id="videoHoverRec">REC | <span id="videoHoverTc">00:00:24:00</span></span>
+              </div>
+              <h2 class="poster-side__title" id="gateVideoTitle">VIDEO</h2>
+              <div class="poster-side__cta" id="enterVideoBtn">
+                <span id="gateVideoCta">ENTER VIDEO WORK</span>
+                <span class="poster-side__arrow" aria-hidden="true">→</span>
+              </div>
+            </div>
+            <div class="poster-side__line poster-side__line--right" aria-hidden="true"></div>
+          </aside>
+
+          <!-- CENTER CLEAR PORTRAIT ZONE (Fernando's face + rift + shield) -->
+          <div class="poster-center-frame" id="posterCenterFrame" aria-hidden="true"></div>
+
+          <!-- RIGHT: DESIGN WING -->
+          <aside class="poster-side poster-side--design" id="wingDesign" role="button" tabindex="0" aria-label="Enter Design Work">
+            <div class="poster-side__line poster-side__line--left" aria-hidden="true"></div>
+            <div class="poster-side__inner">
+              <div class="poster-side__meta">
+                <span class="poster-grid-icon" aria-hidden="true">◆</span>
+                <span class="poster-side__code" id="designHoverSpec">GRID | 1920 × 1080</span>
+              </div>
+              <h2 class="poster-side__title" id="gateDesignTitle">DESIGN</h2>
+              <div class="poster-side__cta" id="enterDesignBtn">
+                <span class="poster-side__plus" aria-hidden="true">+</span>
+                <span id="gateDesignCta">ENTER DESIGN WORK</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- BOTTOM: FOOTER SPECS LINE -->
+        <footer class="poster-bottom" id="posterBottom" aria-hidden="true">
+          <span class="poster-bottom__specs" id="gateBottomSpecs">VIDEO EDITING · MOTION DESIGN · CREATIVE DIRECTION · BRT (UTC-3)</span>
+        </footer>
+      </div>
+
+      <!-- Crimson Diagonal Wedge + Marquee Invading Section Transition -->
+      <div class="hero__corte" aria-hidden="true">
+        <div class="hero__marquee-wrap">
+          <div class="hero__marquee" id="heroMarquee"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: WORK (INTERACTIVE 3x2 CATEGORY HUB & DRILLDOWN)
+    ============================================================ -->
+    <section id="trabalhos" class="trabalhos" aria-label="Portfolio works">
+
+      <div class="trabalhos__container">
+        <header class="trabalhos__header reveal">
+          <div class="trabalhos__heading-wrap">
+            <span class="micro-label micro-label--light" id="worksSubtitle">// SELECTED ARCHIVE</span>
+            <h2 class="secao-titulo secao-titulo--light" id="trabalhosTitulo">WORK</h2>
+          </div>
+          <div class="trabalhos__header-meta" id="trabalhosHeaderMeta">
+            <span class="trabalhos__meta-badge" id="worksMetaBadge">06 CATEGORIES · 18 CURATED EDITS</span>
+          </div>
+        </header>
+
+        <!-- 1. Initial State: 3x2 Interactive Category Hub -->
+        <div class="trabalhos__hub" id="trabalhosHub" aria-label="Categories Hub">
+          <div class="categories-grid" id="categoriesGrid"></div>
+        </div>
+
+        <!-- 2. Active Category Drilldown View (Instant, no page reload) -->
+        <div class="trabalhos__detalhe is-hidden" id="trabalhosDetalhe" aria-label="Selected Category Projects">
+          <!-- Clean Top Navigation Bar with Back button and Quick Category Switcher Tabs -->
+          <div class="work-nav-bar" id="workNavBar">
+            <button type="button" class="work-back-btn" id="workBackBtn" aria-label="Back to all categories">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+              </svg>
+              <span id="workBackBtnLabel">ALL CATEGORIES</span>
+            </button>
+            <nav class="work-tabs" id="workTabs" aria-label="Quick category switcher"></nav>
+          </div>
+
+          <!-- Dynamic Active Category Header & Video Grid -->
+          <div class="work-category-view" id="workCategoryView"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECTION 2B: DESIGN WORK (DEDICATED VISUAL & THUMBNAILS ARCHIVE)
+    ============================================================ -->
+    <section id="designTrabalhos" class="trabalhos trabalhos--design is-hidden" aria-label="Portfolio design works">
+      <div class="trabalhos__container">
+        <header class="trabalhos__header reveal">
+          <div class="trabalhos__heading-wrap">
+            <span class="micro-label micro-label--light" id="designSubtitle">// SELECTED VISUAL ARCHIVE</span>
+            <h2 class="secao-titulo secao-titulo--light" id="designTitulo">DESIGN WORK</h2>
+          </div>
+          <div class="trabalhos__header-meta">
+            <span class="trabalhos__meta-badge" id="designMetaBadge">02 CATEGORIAS · 03 PROJETOS · ANTES & DEPOIS</span>
+          </div>
+        </header>
+
+        <!-- TACTICAL CATEGORY TABS -->
+        <div class="design-tabs reveal" id="designTabs" role="tablist" aria-label="Design categories">
+          <button type="button" class="design-tab is-active" data-cat="all" role="tab" aria-selected="true">
+            <span class="design-tab__dot" aria-hidden="true"></span>
+            <span class="design-tab__text" id="tabDesignAll">TODAS AS CATEGORIAS</span>
+            <span class="design-tab__count" id="countDesignAll">(02)</span>
+          </button>
+          <button type="button" class="design-tab" data-cat="thumbnails" role="tab" aria-selected="false">
+            <span class="design-tab__dot" aria-hidden="true"></span>
+            <span class="design-tab__text" id="tabDesignThumbnails">THUMBNAILS & CONTEÚDO</span>
+            <span class="design-tab__count" id="countDesignThumbnails">(01)</span>
+          </button>
+          <button type="button" class="design-tab" data-cat="gameart" role="tab" aria-selected="false">
+            <span class="design-tab__dot" aria-hidden="true"></span>
+            <span class="design-tab__text" id="tabDesignGameArt">GAME ART & 3D</span>
+            <span class="design-tab__count" id="countDesignGameArt">(02)</span>
+          </button>
+        </div>
+
+        <div class="design-grid" id="designGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: ABOUT ME (S.H.I.E.L.D. / WINTER SOLDIER TACTICAL DOSSIER)
+    ============================================================ -->
+    <section id="sobre" class="sobre dossier" aria-label="About Fernando Untra">
+
+      <!-- Subtle dot matrix backdrop + top tonal fade -->
+      <div class="dossier__backdrop" aria-hidden="true"></div>
+      <div class="dossier__top-fade" aria-hidden="true"></div>
+
+      <!-- Subtle rotating Shield Technical Blueprint watermark (~5% opacity) -->
+      <div class="dossier__blueprint-wrap" id="dossierBlueprintWrap" aria-hidden="true">
+        <svg class="dossier__blueprint" id="dossierBlueprint" viewBox="0 0 600 600" fill="none">
+          <!-- Outer degree calibration ring -->
+          <circle cx="300" cy="300" r="286" stroke="currentColor" stroke-width="0.9" stroke-dasharray="4 6"/>
+          <circle cx="300" cy="300" r="270" stroke="currentColor" stroke-width="1.2"/>
+          <!-- Concentric Shield architectural rings -->
+          <circle cx="300" cy="300" r="218" stroke="currentColor" stroke-width="1"/>
+          <circle cx="300" cy="300" r="164" stroke="currentColor" stroke-width="1"/>
+          <circle cx="300" cy="300" r="110" stroke="currentColor" stroke-width="1.15"/>
+          <circle cx="300" cy="300" r="98" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 5"/>
+          <!-- Crosshair & radial angular axes -->
+          <line x1="300" y1="6" x2="300" y2="594" stroke="currentColor" stroke-width="0.7" stroke-dasharray="6 8"/>
+          <line x1="6" y1="300" x2="594" y2="300" stroke="currentColor" stroke-width="0.7" stroke-dasharray="6 8"/>
+          <line x1="88" y1="88" x2="512" y2="512" stroke="currentColor" stroke-width="0.55" opacity="0.7"/>
+          <line x1="512" y1="88" x2="88" y2="512" stroke="currentColor" stroke-width="0.55" opacity="0.7"/>
+          <!-- Degree notch marks around perimeter -->
+          <g stroke="currentColor" stroke-width="1.2">
+            <line x1="300" y1="14" x2="300" y2="28"/>
+            <line x1="300" y1="572" x2="300" y2="586"/>
+            <line x1="14" y1="300" x2="28" y2="300"/>
+            <line x1="572" y1="300" x2="586" y2="300"/>
+            <line x1="149" y1="52" x2="156" y2="63"/>
+            <line x1="451" y1="52" x2="444" y2="63"/>
+            <line x1="52" y1="149" x2="63" y2="156"/>
+            <line x1="548" y1="149" x2="537" y2="156"/>
+            <line x1="52" y1="451" x2="63" y2="444"/>
+            <line x1="548" y1="451" x2="537" y2="444"/>
+            <line x1="149" y1="548" x2="156" y2="537"/>
+            <line x1="451" y1="548" x2="444" y2="537"/>
+          </g>
+          <!-- Center 5-point technical geometric star wireframe -->
+          <polygon
+            points="300,202 323,270 394,270 337,312 359,380 300,339 241,380 263,312 206,270 277,270"
+            stroke="currentColor"
+            stroke-width="1.25"
+          />
+          <polygon
+            points="300,224 316,276 369,276 326,307 343,358 300,327 257,358 274,307 231,276 284,276"
+            stroke="currentColor"
+            stroke-width="0.6"
+            stroke-dasharray="3 3"
+          />
+          <circle cx="300" cy="300" r="14" stroke="currentColor" stroke-width="0.8"/>
+          <!-- Blueprint radial technical callout labels -->
+          <text x="308" y="34" fill="currentColor" font-family="monospace" font-size="10" letter-spacing="2">000°</text>
+          <text x="536" y="294" fill="currentColor" font-family="monospace" font-size="10" letter-spacing="2">090°</text>
+          <text x="308" y="576" fill="currentColor" font-family="monospace" font-size="10" letter-spacing="2">180°</text>
+          <text x="26" y="294" fill="currentColor" font-family="monospace" font-size="10" letter-spacing="2">270°</text>
+          <text x="412" y="136" fill="currentColor" font-family="monospace" font-size="9" letter-spacing="1.5">ALLOY: VIBRANIUM-7</text>
+        </svg>
+      </div>
+
+      <div class="sobre__container dossier__container">
+        <!-- Outer Dossier Classification Header -->
+        <div class="dossier__classification reveal">
+          <span class="dossier__class-code">S.H.I.E.L.D. // STRATEGIC FILE 02</span>
+          <span class="dossier__class-status">
+            <span class="dossier__alert-sq" aria-hidden="true"></span>
+            <span id="dossierClearanceLabel">DECLASSIFIED RECORD</span>
+          </span>
+        </div>
+
+        <!-- Open 2-Column Tactical Dossier Frame (with L-brackets at corners) -->
+        <div class="dossier__frame" id="dossierFrame">
+          <span class="tactical-corner tactical-corner--tl" aria-hidden="true"></span>
+          <span class="tactical-corner tactical-corner--tr" aria-hidden="true"></span>
+          <span class="tactical-corner tactical-corner--bl" aria-hidden="true"></span>
+          <span class="tactical-corner tactical-corner--br" aria-hidden="true"></span>
+
+          <!-- LEFT COLUMN: Subject Portrait + Technical Metadata Table -->
+          <aside class="dossier__identity reveal">
+            <div class="dossier-photo" id="dossierPhoto">
+              <span class="tactical-corner tactical-corner--tl tactical-corner--red" aria-hidden="true"></span>
+              <span class="tactical-corner tactical-corner--tr tactical-corner--red" aria-hidden="true"></span>
+              <span class="tactical-corner tactical-corner--bl tactical-corner--red" aria-hidden="true"></span>
+              <span class="tactical-corner tactical-corner--br tactical-corner--red" aria-hidden="true"></span>
+
+              <img
+                class="dossier-photo__img"
+                id="sobreRetrato"
+                src="img/fernando-about.jpg"
+                alt="Fernando Untra"
+                loading="lazy"
+              >
+              <div class="dossier-photo__placeholder hidden" id="sobreRetratoPlaceholder" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+
+              <!-- Marvel Flipbook rapid tint/flash layers + Hover laser scanner line -->
+              <div class="dossier-photo__flip-tint" aria-hidden="true"></div>
+              <div class="dossier-photo__flip-grid" aria-hidden="true"></div>
+              <div class="dossier-photo__scanner" aria-hidden="true"></div>
+            </div>
+
+            <!-- Straight Tactical ID Metadata Table -->
+            <div class="dossier-id-table" aria-label="Subject metadata">
+              <div class="dossier-id-row">
+                <span class="dossier-id-key">STATUS</span>
+                <span class="dossier-id-val dossier-id-val--status">
+                  <span class="dossier-dot" aria-hidden="true"></span>
+                  <span id="sobrePortraitStatus">AVAILABLE</span>
+                </span>
+              </div>
+              <div class="dossier-id-row">
+                <span class="dossier-id-key">ID</span>
+                <span class="dossier-id-val" id="sobreSubjectId">FERNANDO UNTRA</span>
+              </div>
+              <div class="dossier-id-row">
+                <span class="dossier-id-key" id="sobreTzKey">LOCAL TIME</span>
+                <span class="dossier-id-val" id="sobreSubjectTz">BRT (UTC-3)</span>
+              </div>
+              <span class="sr-only" id="sobrePortraitFooter">FERNANDO UNTRA • BRT (UTC-3)</span>
+            </div>
+          </aside>
+
+          <!-- RIGHT COLUMN: Stacked Hairline-Divided Operational Blocks -->
+          <div class="dossier__brief">
+
+            <!-- Band 1: Manifesto -->
+            <div class="dossier-band dossier-band--manifesto reveal">
+              <div class="dossier-band__head">
+                <span class="micro-label dossier-label" id="sobreManifestoTag">// 02 · MANIFESTO</span>
+                <span class="dossier-tag-code" aria-hidden="true">AUTH: LVL-07</span>
+              </div>
+              <h2 class="manifesto__titulo dossier__title" id="sobreManifestoTitulo">Every frame has intent.</h2>
+              <div class="manifesto__bio dossier__bio" id="sobreBio"></div>
+            </div>
+
+            <!-- Band 2: Track Record (3 crisp columns with vertical hairlines & Redacted unlock) -->
+            <div class="dossier-band dossier-band--metrics reveal">
+              <span class="micro-label dossier-label" id="sobreSpecsTitle">// TRACK RECORD</span>
+              <div class="dossier-metrics" id="sobreMetricas" aria-label="Professional metrics"></div>
+            </div>
+
+            <!-- Band 3: Software Stack + Core Specs (clean ruled lists with Vibranium wave) -->
+            <div class="dossier-band dossier-band--specs reveal">
+              <div class="dossier-spec-col">
+                <span class="micro-label dossier-label" id="sobreSoftwareTitle">// SOFTWARE STACK</span>
+                <div class="dossier-stack-list" id="sobreSoftwareSkills" aria-label="Tools used"></div>
+              </div>
+              <div class="dossier-spec-col dossier-spec-col--right">
+                <span class="micro-label dossier-label" id="sobreSoftTitle">// CORE SPECS</span>
+                <ul class="dossier-core-list" id="sobreSoftSkills"></ul>
+              </div>
+            </div>
+
+            <!-- Band 4: Operations + Straight Social Tags + Tactical CTA -->
+            <div class="dossier-band dossier-band--ops reveal">
+              <div class="dossier-ops-top">
+                <span class="micro-label dossier-label" id="sobreAvailLabel">// OPERATIONS</span>
+                <p class="dossier-ops-hours" id="sobreDisponibilidadeTexto"></p>
+              </div>
+
+              <div class="dossier-ops-actions">
+                <div class="dossier-socials" id="sobreSocialsList" aria-label="Social links"></div>
+                <a href="#contato" class="dossier-cta vibranium-target" id="sobreStartCta">
+                  <span class="tactical-corner tactical-corner--tl tactical-corner--sm" aria-hidden="true"></span>
+                  <span class="tactical-corner tactical-corner--br tactical-corner--sm" aria-hidden="true"></span>
+                  <span id="sobreStartCtaLabel">START A PROJECT</span>
+                  <span class="dossier-cta__arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: CONTACT (DARK & METALLIC GOLD)
+    ============================================================ -->
+    <section id="contato" class="contato" aria-label="Get in touch">
+
+      <!-- Thin Dark & Metallic Gold Ticker -->
+      <div class="contato__ticker" aria-hidden="true">
+        <div class="contato__marquee" id="contatoMarquee"></div>
+      </div>
+
+      <div class="contato__container">
+
+        <!-- Main Glass/Metallic Card -->
+        <div class="contato__card reveal">
+          <div class="contato__card-head">
+            <span class="micro-label micro-label--gold" id="contatoEyebrow">// 03 · CONTACT</span>
+            <span class="contato__arrow" aria-hidden="true">↗</span>
+          </div>
+
+          <h2 class="contato__chamada" id="contatoChamada">Got a project in mind?</h2>
+          <p class="contato__subtexto" id="contatoSubtexto"></p>
+
+          <div class="contato__quick-actions">
+            <div class="quick-pill quick-pill--discord">
+              <span class="quick-pill__icon" id="contatoDiscordIcon" aria-hidden="true"></span>
+              <span class="quick-pill__label">DISCORD</span>
+              <span class="quick-pill__val" id="contatoDiscordNick">untraep</span>
+              <button type="button" class="quick-pill__btn" id="copiarDiscordBtn" aria-label="Copy Discord username">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+              </button>
+              <span class="quick-pill__feedback" id="contatoDiscordFeedback" aria-live="polite" role="status"></span>
+            </div>
+
+            <a href="mailto:untrabusiness@gmail.com" class="quick-pill quick-pill--link" id="contatoQuickEmail">
+              <span class="quick-pill__icon" id="contatoEmailIcon" aria-hidden="true"></span>
+              <span class="quick-pill__label">EMAIL</span>
+              <span class="quick-pill__val" id="contatoQuickEmailText">untrabusiness@gmail.com</span>
+              <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
 
-        <!-- DIREITA: Retrato + HUD -->
-        <div class="hero__visual">
-          <!-- Retrato -->
-          <div class="hero__retrato-wrap" id="heroRetratoWrap">
-            <img
-              class="hero__retrato"
-              id="heroRetrato"
-              src=""
-              alt="Fernando Untra — Editor de Vídeo e Motion Designer"
-              loading="eager"
-            >
-            <!-- Placeholder quando sem imagem -->
-            <div class="hero__retrato-placeholder" id="heroRetratoPlaceholder" aria-hidden="true">
-              <div class="hero__retrato-placeholder-inner">
-                <i data-lucide="user" style="width:64px;height:64px;opacity:.3"></i>
-              </div>
-            </div>
-            <!-- Degradê de máscara -->
-            <div class="hero__retrato-mascara" aria-hidden="true"></div>
-          </div>
-
-          <!-- HUD / Visor de câmera -->
-          <div class="hero__hud" aria-hidden="true">
-            <!-- Cantoneiras -->
-            <span class="hud__canto hud__canto--tl"></span>
-            <span class="hud__canto hud__canto--tr"></span>
-            <span class="hud__canto hud__canto--bl"></span>
-            <span class="hud__canto hud__canto--br"></span>
-            <!-- REC indicator -->
-            <div class="hud__rec">
-              <span class="hud__rec-dot"></span>
-              <span class="hud__rec-label">REC</span>
-            </div>
-            <!-- Timecode -->
-            <div class="hud__timecode" id="hudTimecode">00:00:00:00</div>
-          </div>
-
-          <!-- Adesivo rotacionado -->
-          <div class="hero__adesivo" aria-hidden="true">
-            <span>Video Editor</span>
-            <span class="hero__adesivo-sep">&amp;</span>
-            <span>Motion</span>
-          </div>
-
-          <!-- Selo circular giratório -->
-          <div class="hero__selo" aria-hidden="true">
-            <svg class="hero__selo-svg" id="seloSvg" viewBox="0 0 120 120" aria-hidden="true">
-              <defs>
-                <path id="seloCirculo" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
-              </defs>
-              <text class="hero__selo-texto">
-                <textPath href="#seloCirculo" startOffset="0%">
-                  MOTION DESIGN · VIDEO EDITING · MOTION DESIGN · VIDEO EDITING ·
-                </textPath>
-              </text>
-            </svg>
-            <!-- Disco central -->
-            <div class="hero__selo-disco">
-              <i data-lucide="play" aria-hidden="true" style="width:20px;height:20px;fill:currentColor"></i>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Cruzeta de registro -->
-      <div class="crosshair crosshair--bl" aria-hidden="true"></div>
-      <div class="crosshair crosshair--br" aria-hidden="true"></div>
-
-      <!-- Corte diagonal + Marquee -->
-      <div class="hero__corte" aria-hidden="true">
-        <div class="hero__marquee-wrap">
-          <div class="hero__marquee" id="heroMarquee">
-            <!-- Itens injetados pelo JS -->
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ============================================================
-         SEÇÃO 2: TRABALHOS
-    ============================================================ -->
-    <section id="trabalhos" class="trabalhos" aria-label="Portfólio de trabalhos">
-
-      <!-- Cruzetas de registro -->
-      <div class="crosshair crosshair--tl" aria-hidden="true"></div>
-      <div class="crosshair crosshair--tr" aria-hidden="true"></div>
-
-      <div class="trabalhos__header">
-        <div class="trabalhos__header-inner">
-          <h2 class="secao-titulo" id="trabalhosTitulo">TRABALHOS</h2>
-          <!-- Menu âncora por categorias — injetado pelo JS -->
-          <nav class="trabalhos__filtros" id="trabalhosFiltros" aria-label="Filtrar por categoria"></nav>
-        </div>
-      </div>
-
-      <!-- Categorias/Capítulos — injetados pelo JS -->
-      <div class="trabalhos__categorias" id="trabalhosCategorias"></div>
-
-    </section>
-
-    <!-- ============================================================
-         SEÇÃO 3: SOBRE
-    ============================================================ -->
-    <section id="sobre" class="sobre" aria-label="Sobre Fernando Untra">
-
-      <!-- Cruzetas -->
-      <div class="crosshair crosshair--tl" aria-hidden="true"></div>
-      <div class="crosshair crosshair--tr" aria-hidden="true"></div>
-      <div class="crosshair crosshair--br" aria-hidden="true"></div>
-
-      <div class="sobre__inner">
-
-        <!-- ESQUERDA: Retrato -->
-        <div class="sobre__visual">
-          <div class="sobre__retrato-wrap" id="sobreRetratoWrap">
-            <div class="sobre__retrato-bg" aria-hidden="true"></div>
-            <img
-              class="sobre__retrato"
-              id="sobreRetrato"
-              src=""
-              alt="Fernando Untra"
-              loading="lazy"
-            >
-            <div class="sobre__retrato-placeholder" id="sobreRetratoPlaceholder" aria-hidden="true">
-              <i data-lucide="user" style="width:48px;height:48px;opacity:.3"></i>
-            </div>
-            <!-- Adesivo sobre -->
-            <div class="sobre__adesivo" aria-hidden="true">Sempre online</div>
-          </div>
-        </div>
-
-        <!-- DIREITA: Conteúdo -->
-        <div class="sobre__conteudo">
-          <h2 class="secao-titulo" id="sobreTitulo">SOBRE MIM</h2>
-
-          <!-- Bio — injetada pelo JS com <mark> nos destaques -->
-          <div class="sobre__bio" id="sobreBio"></div>
-
-          <!-- Métricas -->
-          <div class="sobre__metricas" id="sobreMetricas" aria-label="Métricas profissionais"></div>
-
-          <!-- Ferramentas -->
-          <div class="sobre__ferramentas">
-            <p class="sobre__label">Ferramentas</p>
-            <div class="sobre__pills" id="sobreFerramentas" aria-label="Ferramentas utilizadas"></div>
-          </div>
-
-          <!-- Disponibilidade -->
-          <div class="sobre__disponibilidade" id="sobreDisponibilidade">
-            <p class="sobre__label">Prazos & Disponibilidade</p>
-            <p id="sobreDisponibilidadeTexto" class="sobre__disp-texto"></p>
-          </div>
-
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ============================================================
-         SEÇÃO 4: CONTATO
-    ============================================================ -->
-    <section id="contato" class="contato" aria-label="Entre em contato">
-
-      <!-- Marquee dourada no topo -->
-      <div class="contato__marquee-wrap" aria-hidden="true">
-        <div class="contato__marquee" id="contatoMarquee">
-          <!-- Itens injetados pelo JS -->
-        </div>
-      </div>
-
-      <div class="contato__inner">
-
-        <!-- Caixa principal -->
-        <div class="contato__caixa">
-          <div class="contato__caixa-icone" aria-hidden="true">
-            <i data-lucide="arrow-up-right" style="width:48px;height:48px"></i>
-          </div>
-          <p class="contato__chamada" id="contatoChamada">Tem um projeto em mente?</p>
-          <p class="contato__subtexto" id="contatoSubtexto"></p>
-        </div>
-
-        <!-- E-mail gigante -->
-        <div class="contato__email-wrap">
-          <a class="contato__email" id="contatoEmailLink" href="#" aria-label="Enviar e-mail">
-            <!-- Texto dividido injetado pelo JS -->
-            <span class="contato__email-parte1" id="contatoEmailParte1"></span><wbr><span class="contato__email-parte2" id="contatoEmailParte2"></span>
+        <!-- Giant Typographic Email & Copy Action -->
+        <div class="contato__email-wrap reveal">
+          <a class="contato__email" id="contatoEmailLink" href="mailto:untrabusiness@gmail.com" aria-label="Send email">
+            <span class="contato__email-parte1" id="contatoEmailParte1">untrabusiness</span><wbr><span class="contato__email-parte2" id="contatoEmailParte2">@gmail.com</span>
           </a>
-          <button class="btn btn--ghost" id="copiarEmailBtn" aria-label="Copiar endereço de e-mail">
-            <i data-lucide="copy" aria-hidden="true"></i>
-            <span>Copiar e-mail</span>
-          </button>
-          <div class="contato__feedback" id="contatoFeedback" aria-live="polite" role="status"></div>
+          <div class="contato__copy-row">
+            <button type="button" class="btn btn--gold-outline" id="copiarEmailBtn" aria-label="Copy email address">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+              </svg>
+              <span id="copiarEmailLabel">Copy email</span>
+            </button>
+            <span class="contato__feedback" id="contatoFeedback" aria-live="polite" role="status"></span>
+          </div>
         </div>
 
-        <!-- Discord -->
-        <div class="contato__discord" id="contatoDiscord">
-          <span class="contato__discord-label">Discord:</span>
-          <span class="contato__discord-nick" id="contatoDiscordNick"></span>
-          <button class="btn btn--ghost btn--sm" id="copiarDiscordBtn" aria-label="Copiar usuário Discord">
-            <i data-lucide="copy" aria-hidden="true"></i>
-          </button>
-          <div class="contato__feedback" id="contatoDiscordFeedback" aria-live="polite" role="status"></div>
-        </div>
-
-        <!-- Redes sociais + Foto secundária -->
-        <div class="contato__rodape">
-          <div class="contato__redes" id="contatoRedes" aria-label="Redes sociais"></div>
+        <!-- Socials & Subtle Secondary Portrait -->
+        <div class="contato__rodape reveal">
+          <div class="contato__redes" id="contatoRedes" aria-label="Social links"></div>
           <div class="contato__foto-wrap" id="contatoFotoWrap">
             <img
               class="contato__foto"
               id="contatoFoto"
-              src=""
+              src="img/fernando-about.jpg"
               alt="Fernando Untra"
               loading="lazy"
             >
-            <div class="contato__foto-placeholder" id="contatoFotoPlaceholder" aria-hidden="true">
-              <i data-lucide="user" style="width:32px;height:32px;opacity:.3"></i>
-            </div>
+            <div class="contato__foto-placeholder hidden" id="contatoFotoPlaceholder" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -307,68 +556,93 @@
 
     </section>
 
+    <!-- CINEMATIC GATE WIPE TRANSITION -->
+    <div class="gate-wipe" id="gateWipe" aria-hidden="true">
+      <div class="gate-wipe__blade"></div>
+    </div>
+
   </main>
 
-  <!-- ============================================================
-       RODAPÉ
-  ============================================================ -->
+  <!-- FOOTER -->
   <footer class="rodape" role="contentinfo">
     <div class="rodape__inner">
       <p class="rodape__copy" id="rodapeCopy"></p>
-      <a href="#inicio" class="rodape__voltar">
-        <i data-lucide="arrow-up" aria-hidden="true"></i>
-        <span>Voltar ao início</span>
+      <a href="#inicio" class="rodape__voltar" id="rodapeVoltar">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m18 15-6-6-6 6"/>
+        </svg>
+        <span id="rodapeVoltarLabel">Back to top</span>
       </a>
     </div>
   </footer>
 
-  <!-- ============================================================
-       MODAL PLAYER DE VÍDEO
-  ============================================================ -->
-  <dialog class="modal-player" id="modalPlayer" aria-label="Player de vídeo" aria-modal="true">
+  <!-- VIDEO MODAL PLAYER -->
+  <dialog class="modal-player" id="modalPlayer" aria-label="Video player" aria-modal="true">
     <div class="modal-player__inner">
       <header class="modal-player__header">
         <div class="modal-player__meta">
           <span class="modal-player__categoria" id="modalCategoria"></span>
           <span class="modal-player__ano" id="modalAno"></span>
         </div>
-        <button class="modal-player__fechar btn btn--ghost btn--sm" id="modalFechar" aria-label="Fechar player">
-          <i data-lucide="x" aria-hidden="true"></i>
-          <span>Fechar</span>
+        <button type="button" class="modal-player__fechar btn btn--gold-outline btn--sm" id="modalFechar" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+          <span id="modalFecharLabel">Close</span>
         </button>
       </header>
-      <div class="modal-player__video-wrap" id="modalVideoWrap">
-        <!-- Vídeo injetado pelo JS -->
+      <div class="modal-player__stage" id="modalStage">
+        <div class="modal-player__video-wrap" id="modalVideoWrap"></div>
+        <div class="vsl-controls hidden" id="modalVslControls" aria-label="Video controls">
+          <button type="button" class="vsl-btn vsl-btn--play" id="vslPlayBtn" aria-label="Play / Pause">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <polygon points="7,4 20,12 7,20"/>
+            </svg>
+          </button>
+
+          <div class="vsl-timeline">
+            <input type="range" class="vsl-scrubber" id="vslScrubber" min="0" max="1000" value="0" step="1" aria-label="Seek timeline">
+            <span class="vsl-time" id="vslTime">00:00 / 00:00</span>
+          </div>
+
+          <div class="vsl-speeds" id="vslSpeeds" role="group" aria-label="Playback speed">
+            <button type="button" class="vsl-speed-btn is-active" data-rate="1">1x</button>
+            <button type="button" class="vsl-speed-btn" data-rate="1.25">1.25x</button>
+            <button type="button" class="vsl-speed-btn" data-rate="1.5">1.5x</button>
+            <button type="button" class="vsl-speed-btn" data-rate="2">2x</button>
+          </div>
+
+          <button type="button" class="vsl-btn vsl-btn--mute" id="vslMuteBtn" aria-label="Mute / Unmute">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+
+          <button type="button" class="vsl-btn vsl-btn--fs" id="vslFsBtn" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </button>
+        </div>
       </div>
-      <div class="modal-player__info">
+      <div class="modal-player__info" id="modalInfo">
         <h3 class="modal-player__titulo" id="modalTitulo"></h3>
         <p class="modal-player__descricao" id="modalDescricao"></p>
-        <a class="modal-player__externo btn btn--ghost btn--sm" id="modalExterno" href="#" target="_blank" rel="noopener noreferrer" style="display:none">
-          <i data-lucide="external-link" aria-hidden="true"></i>
-          <span>Abrir no YouTube/Vimeo</span>
+        <a class="modal-player__externo btn btn--gold-outline btn--sm" id="modalExterno" href="#" target="_blank" rel="noopener noreferrer" style="display:none">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          </svg>
+          <span id="modalExternoLabel">Open on YouTube/Vimeo</span>
         </a>
       </div>
     </div>
   </dialog>
 
-  <!-- NOSCRIPT fallback -->
   <noscript>
-    <style>
-      .hero__texto, .hero__visual, .trabalhos__header, #sobreBio,
-      #sobreMetricas, #sobreFerramentas, #contatoChamada { opacity: 1 !important; transform: none !important; }
-    </style>
-    <div style="position:fixed;bottom:0;left:0;right:0;background:#C8102E;color:#fff;text-align:center;padding:12px;font-family:sans-serif;z-index:9999">
-      JavaScript está desativado. Algumas funcionalidades não estarão disponíveis.
-    </div>
+    <style>.reveal { opacity: 1 !important; transform: none !important; }</style>
   </noscript>
 
-  <!-- CDNs e scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script src="js/conteudo.js"></script>
   <script src="js/app.js"></script>
-
 </body>
 </html>

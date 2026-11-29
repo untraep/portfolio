@@ -1,0 +1,5 @@
+.vscode/
+server.ps1
+iniciar-servidor.bat
+Thumbs.db
+.DS_Store
