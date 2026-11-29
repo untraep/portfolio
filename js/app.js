@@ -539,17 +539,6 @@
       }));
     }
 
-    if (vid.tipo === 'local' && vid.url) {
-      card.appendChild(el('video', {
-        className: 'video-card__preview',
-        src: vid.url,
-        muted: '',
-        loop: '',
-        playsinline: '',
-        preload: 'none',
-      }));
-    }
-
     card.appendChild(el('div', { className: 'video-card__overlay' }));
 
     const metaParts = [tVal(vid.cliente), vid.ano].filter(Boolean).join(' · ');
@@ -583,23 +572,6 @@
           abrirModal(modalData);
         }
       });
-
-      if (vid.tipo === 'local' && !('ontouchstart' in window)) {
-        const previewEl = qs('.video-card__preview', card);
-        if (previewEl) {
-          let previewTimer;
-          card.addEventListener('mouseenter', () => {
-            previewTimer = setTimeout(() => {
-              previewEl.load();
-              previewEl.play().catch(() => {});
-            }, 180);
-          });
-          card.addEventListener('mouseleave', () => {
-            clearTimeout(previewTimer);
-            previewEl.pause();
-          });
-        }
-      }
     }
 
     return card;
@@ -1453,6 +1425,25 @@
   let vslPollTimer = null;
   let vslModalSession = 0;
 
+  let savedPlayerVolume = 100;
+  let savedPlayerMuted = false;
+  try {
+    const storedVol = localStorage.getItem('untra_player_vol');
+    if (storedVol !== null) {
+      const parsedVol = parseInt(storedVol, 10);
+      if (!Number.isNaN(parsedVol)) savedPlayerVolume = Math.max(0, Math.min(100, parsedVol));
+    }
+    savedPlayerMuted = localStorage.getItem('untra_player_muted') === '1';
+  } catch (_) {}
+  let lastNonZeroVolume = savedPlayerVolume > 0 ? savedPlayerVolume : 80;
+
+  function persistVolumePref() {
+    try {
+      localStorage.setItem('untra_player_vol', String(savedPlayerVolume));
+      localStorage.setItem('untra_player_muted', savedPlayerMuted ? '1' : '0');
+    } catch (_) {}
+  }
+
   function formatPlayerClock(totalSec) {
     const safe = Math.max(0, Math.floor(totalSec || 0));
     const h = Math.floor(safe / 3600);
@@ -1508,23 +1499,223 @@
     activeYtPlayer = null;
   }
 
-  function mountCleanYouTubePlayer(wrap, vid, sessionToken) {
+  const PLAYER_SVGS = {
+    play: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+    volHigh: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    volLow: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+    volOff: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+  };
+
+  function createVslControlsController({ onTogglePlay, onSeekFraction, onRateChange, onVolumeChange }) {
     const controlsEl = qs('#modalVslControls');
     const playBtn = qs('#vslPlayBtn');
     const scrubber = qs('#vslScrubber');
     const timeEl = qs('#vslTime');
     const speedsWrap = qs('#vslSpeeds');
     const muteBtn = qs('#vslMuteBtn');
+    const volumeSlider = qs('#vslVolumeSlider');
+    const volumePctEl = qs('#vslVolumePct');
     const fsBtn = qs('#vslFsBtn');
     const stageEl = qs('#modalStage');
 
     if (controlsEl) controlsEl.classList.remove('hidden');
 
-    const playSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
-    const pauseSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
-    const volOnSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
-    const volOffSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+    let isSeeking = false;
+    let desiredRate = 1;
+    let curDuration = 0;
 
+    if (scrubber) {
+      scrubber.value = '0';
+      scrubber.style.setProperty('--pct', '0%');
+    }
+    if (timeEl) timeEl.textContent = '00:00 / 00:00';
+    if (playBtn) playBtn.innerHTML = PLAYER_SVGS.play;
+    if (speedsWrap) {
+      qsa('.vsl-speed-btn', speedsWrap).forEach(b => {
+        b.classList.toggle('is-active', parseFloat(b.dataset.rate) === 1);
+      });
+    }
+
+    const syncVolumeUI = () => {
+      const effectiveVol = (savedPlayerMuted || savedPlayerVolume <= 0) ? 0 : savedPlayerVolume;
+      if (volumeSlider) {
+        volumeSlider.value = String(effectiveVol);
+        volumeSlider.style.setProperty('--pct', `${effectiveVol}%`);
+      }
+      if (volumePctEl) {
+        volumePctEl.textContent = `${effectiveVol}%`;
+      }
+      if (muteBtn) {
+        muteBtn.innerHTML = effectiveVol === 0
+          ? PLAYER_SVGS.volOff
+          : effectiveVol <= 50
+            ? PLAYER_SVGS.volLow
+            : PLAYER_SVGS.volHigh;
+      }
+    };
+
+    const emitVolume = () => {
+      syncVolumeUI();
+      if (typeof onVolumeChange === 'function') {
+        const effectiveVol = savedPlayerMuted ? 0 : savedPlayerVolume;
+        onVolumeChange(effectiveVol, savedPlayerMuted || effectiveVol === 0);
+      }
+    };
+
+    syncVolumeUI();
+
+    if (playBtn) {
+      playBtn.onclick = () => {
+        if (typeof onTogglePlay === 'function') onTogglePlay();
+      };
+    }
+
+    if (scrubber) {
+      scrubber.oninput = () => {
+        isSeeking = true;
+        const frac = parseFloat(scrubber.value) / 1000;
+        scrubber.style.setProperty('--pct', `${(frac * 100).toFixed(2)}%`);
+        if (curDuration > 0 && timeEl) {
+          timeEl.textContent = `${formatPlayerClock(curDuration * frac)} / ${formatPlayerClock(curDuration)}`;
+        }
+      };
+      scrubber.onchange = () => {
+        const frac = parseFloat(scrubber.value) / 1000;
+        if (typeof onSeekFraction === 'function') onSeekFraction(frac);
+        isSeeking = false;
+      };
+    }
+
+    if (speedsWrap) {
+      speedsWrap.onclick = e => {
+        const btn = e.target.closest('.vsl-speed-btn');
+        if (!btn) return;
+        const rate = parseFloat(btn.dataset.rate) || 1;
+        desiredRate = rate;
+        qsa('.vsl-speed-btn', speedsWrap).forEach(b => {
+          b.classList.toggle('is-active', parseFloat(b.dataset.rate) === rate);
+        });
+        if (typeof onRateChange === 'function') onRateChange(rate);
+      };
+    }
+
+    if (volumeSlider) {
+      volumeSlider.oninput = () => {
+        const nextVol = Math.max(0, Math.min(100, parseInt(volumeSlider.value, 10) || 0));
+        savedPlayerVolume = nextVol;
+        if (nextVol > 0) {
+          lastNonZeroVolume = nextVol;
+          savedPlayerMuted = false;
+        } else {
+          savedPlayerMuted = true;
+        }
+        persistVolumePref();
+        emitVolume();
+      };
+    }
+
+    if (muteBtn) {
+      muteBtn.onclick = () => {
+        savedPlayerMuted = !savedPlayerMuted;
+        if (!savedPlayerMuted && savedPlayerVolume <= 0) {
+          savedPlayerVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 80;
+        }
+        persistVolumePref();
+        emitVolume();
+      };
+    }
+
+    if (fsBtn && stageEl) {
+      fsBtn.onclick = () => {
+        if (document.fullscreenElement === stageEl) {
+          document.exitFullscreen().catch(() => {});
+        } else if (stageEl.requestFullscreen) {
+          stageEl.requestFullscreen().catch(() => {});
+        }
+      };
+    }
+
+    return {
+      setPlaying(playing) {
+        if (playBtn) playBtn.innerHTML = playing ? PLAYER_SVGS.pause : PLAYER_SVGS.play;
+      },
+      setDuration(dur) {
+        if (dur > 0) curDuration = dur;
+      },
+      syncTimeline(curSec, durSec) {
+        if (durSec > 0) curDuration = durSec;
+        const dur = Math.max(0, curDuration || 0);
+        const cur = Math.max(0, Math.min(dur || curSec, curSec || 0));
+        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+        if (scrubber && !isSeeking) {
+          scrubber.value = String(Math.round(pct * 10));
+          scrubber.style.setProperty('--pct', `${pct.toFixed(2)}%`);
+        }
+        if (timeEl) {
+          timeEl.textContent = `${formatPlayerClock(cur)} / ${formatPlayerClock(dur)}`;
+        }
+      },
+      getDesiredRate() {
+        return desiredRate;
+      },
+      applyVolume: emitVolume,
+    };
+  }
+
+  function mountLocalVideoPlayer(wrap, vid) {
+    const videoEl = el('video', {
+      src: vid.url,
+      autoplay: '',
+      playsinline: '',
+      style: 'cursor: pointer;',
+    });
+    if (vid.capa) videoEl.setAttribute('poster', vid.capa);
+    wrap.appendChild(videoEl);
+
+    const togglePlay = () => {
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+      } else {
+        videoEl.pause();
+      }
+    };
+
+    const ctrl = createVslControlsController({
+      onTogglePlay: togglePlay,
+      onSeekFraction: frac => {
+        const dur = videoEl.duration || 0;
+        if (dur > 0) {
+          videoEl.currentTime = dur * frac;
+          if (videoEl.paused) videoEl.play().catch(() => {});
+        }
+      },
+      onRateChange: rate => {
+        videoEl.playbackRate = rate;
+      },
+      onVolumeChange: (vol, muted) => {
+        videoEl.volume = Math.max(0, Math.min(1, vol / 100));
+        videoEl.muted = Boolean(muted || vol === 0);
+      },
+    });
+
+    ctrl.applyVolume();
+    videoEl.addEventListener('click', togglePlay);
+    videoEl.addEventListener('loadedmetadata', () => {
+      ctrl.syncTimeline(videoEl.currentTime, videoEl.duration);
+    });
+    videoEl.addEventListener('timeupdate', () => {
+      ctrl.syncTimeline(videoEl.currentTime, videoEl.duration);
+    });
+    videoEl.addEventListener('play', () => ctrl.setPlaying(true));
+    videoEl.addEventListener('pause', () => ctrl.setPlaying(false));
+    videoEl.addEventListener('ended', () => {
+      ctrl.setPlaying(false);
+      ctrl.syncTimeline(0, videoEl.duration);
+    });
+  }
+
+  function mountCleanYouTubePlayer(wrap, vid, sessionToken) {
     const host = el('div', { id: 'modalYtHost' });
     const posterSrc = vid.capa || (vid.url ? `https://i.ytimg.com/vi/${vid.url}/maxresdefault.jpg` : '');
     const shield = el('div', {
@@ -1532,7 +1723,7 @@
       role: 'button',
       tabindex: '0',
       'aria-label': 'Play / Pause',
-      innerHTML: `${posterSrc ? `<img class="vsl-shield__poster" src="${posterSrc}" alt="" aria-hidden="true">` : ''}<div class="vsl-shield__center">${playSvg}</div>`,
+      innerHTML: `${posterSrc ? `<img class="vsl-shield__poster" src="${posterSrc}" alt="" aria-hidden="true">` : ''}<div class="vsl-shield__center">${PLAYER_SVGS.play}</div>`,
     });
     const posterImg = qs('.vsl-shield__poster', shield);
     if (posterImg && !vid.capa && vid.url) {
@@ -1547,24 +1738,8 @@
     wrap.appendChild(shield);
 
     let curState = -1;
-    let isSeeking = false;
-    let isMuted = false;
-    let desiredRate = 1;
     let curDuration = 0;
     let usingFallbackIframe = false;
-
-    if (scrubber) {
-      scrubber.value = '0';
-      scrubber.style.setProperty('--pct', '0%');
-    }
-    if (timeEl) timeEl.textContent = '00:00 / 00:00';
-    if (playBtn) playBtn.innerHTML = playSvg;
-    if (muteBtn) muteBtn.innerHTML = volOnSvg;
-    if (speedsWrap) {
-      qsa('.vsl-speed-btn', speedsWrap).forEach(b => {
-        b.classList.toggle('is-active', parseFloat(b.dataset.rate) === 1);
-      });
-    }
 
     const ytCmd = (func, args = []) => {
       if (activeYtPlayer && typeof activeYtPlayer[func] === 'function') {
@@ -1577,28 +1752,15 @@
       }
     };
 
-    const syncTimelineUI = (curSec, durSec) => {
-      const dur = Math.max(0, durSec || 0);
-      const cur = Math.max(0, Math.min(dur || curSec, curSec || 0));
-      const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-      if (scrubber && !isSeeking) {
-        scrubber.value = String(Math.round(pct * 10));
-        scrubber.style.setProperty('--pct', `${pct.toFixed(2)}%`);
-      }
-      if (timeEl) {
-        timeEl.textContent = `${formatPlayerClock(cur)} / ${formatPlayerClock(dur)}`;
-      }
-    };
-
     const togglePlay = () => {
       if (curState === 1) {
         ytCmd('pauseVideo');
-        if (playBtn) playBtn.innerHTML = playSvg;
+        ctrl.setPlaying(false);
         shield.classList.add('is-masked');
         if (usingFallbackIframe) curState = 2;
       } else {
         ytCmd('playVideo');
-        if (playBtn) playBtn.innerHTML = pauseSvg;
+        ctrl.setPlaying(true);
         if (usingFallbackIframe) {
           curState = 1;
           shield.classList.add('is-started');
@@ -1607,26 +1769,9 @@
       }
     };
 
-    shield.onclick = togglePlay;
-    shield.onkeydown = e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        togglePlay();
-      }
-    };
-    if (playBtn) playBtn.onclick = togglePlay;
-
-    if (scrubber) {
-      scrubber.oninput = () => {
-        isSeeking = true;
-        const frac = parseFloat(scrubber.value) / 1000;
-        scrubber.style.setProperty('--pct', `${(frac * 100).toFixed(2)}%`);
-        if (curDuration > 0 && timeEl) {
-          timeEl.textContent = `${formatPlayerClock(curDuration * frac)} / ${formatPlayerClock(curDuration)}`;
-        }
-      };
-      scrubber.onchange = () => {
-        const frac = parseFloat(scrubber.value) / 1000;
+    const ctrl = createVslControlsController({
+      onTogglePlay: togglePlay,
+      onSeekFraction: frac => {
         if (activeYtPlayer && typeof activeYtPlayer.getDuration === 'function') {
           curDuration = activeYtPlayer.getDuration() || curDuration;
         }
@@ -1634,40 +1779,27 @@
           ytCmd('seekTo', [curDuration * frac, true]);
           if (curState !== 1) ytCmd('playVideo');
         }
-        isSeeking = false;
-      };
-    }
-
-    if (speedsWrap) {
-      speedsWrap.onclick = e => {
-        const btn = e.target.closest('.vsl-speed-btn');
-        if (!btn) return;
-        const rate = parseFloat(btn.dataset.rate) || 1;
-        desiredRate = rate;
-        qsa('.vsl-speed-btn', speedsWrap).forEach(b => {
-          b.classList.toggle('is-active', parseFloat(b.dataset.rate) === rate);
-        });
+      },
+      onRateChange: rate => {
         ytCmd('setPlaybackRate', [rate]);
-      };
-    }
-
-    if (muteBtn) {
-      muteBtn.onclick = () => {
-        isMuted = !isMuted;
-        ytCmd(isMuted ? 'mute' : 'unMute');
-        muteBtn.innerHTML = isMuted ? volOffSvg : volOnSvg;
-      };
-    }
-
-    if (fsBtn && stageEl) {
-      fsBtn.onclick = () => {
-        if (document.fullscreenElement === stageEl) {
-          document.exitFullscreen().catch(() => {});
-        } else if (stageEl.requestFullscreen) {
-          stageEl.requestFullscreen().catch(() => {});
+      },
+      onVolumeChange: (vol, muted) => {
+        if (muted || vol === 0) {
+          ytCmd('mute');
+        } else {
+          ytCmd('unMute');
+          ytCmd('setVolume', [vol]);
         }
-      };
-    }
+      },
+    });
+
+    shield.onclick = togglePlay;
+    shield.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePlay();
+      }
+    };
 
     const isHttpOrigin = /^https?:$/i.test(window.location.protocol);
     if (!isHttpOrigin) {
@@ -1679,6 +1811,8 @@
       }), host);
       setTimeout(() => {
         curState = 1;
+        ctrl.setPlaying(true);
+        ctrl.applyVolume();
         shield.classList.add('is-started');
         shield.classList.remove('is-masked');
       }, 650);
@@ -1697,6 +1831,8 @@
         }), host);
         setTimeout(() => {
           curState = 1;
+          ctrl.setPlaying(true);
+          ctrl.applyVolume();
           shield.classList.add('is-started');
           shield.classList.remove('is-masked');
         }, 650);
@@ -1720,35 +1856,37 @@
           onReady: ev => {
             if (sessionToken !== vslModalSession) return;
             curDuration = ev.target.getDuration() || 0;
-            ev.target.setPlaybackRate(desiredRate);
+            ev.target.setPlaybackRate(ctrl.getDesiredRate());
+            ctrl.applyVolume();
             ev.target.playVideo();
-            syncTimelineUI(0, curDuration);
+            ctrl.syncTimeline(0, curDuration);
             vslPollTimer = setInterval(() => {
               if (!activeYtPlayer || typeof activeYtPlayer.getCurrentTime !== 'function') return;
               const d = activeYtPlayer.getDuration() || curDuration;
               if (d > 0) curDuration = d;
-              syncTimelineUI(activeYtPlayer.getCurrentTime(), curDuration);
+              ctrl.syncTimeline(activeYtPlayer.getCurrentTime(), curDuration);
             }, 250);
           },
           onStateChange: ev => {
             curState = ev.data;
             if (ev.data === YT.PlayerState.PLAYING) {
               curDuration = ev.target.getDuration() || curDuration;
-              if (typeof ev.target.getPlaybackRate === 'function' && ev.target.getPlaybackRate() !== desiredRate) {
-                ev.target.setPlaybackRate(desiredRate);
+              const rate = ctrl.getDesiredRate();
+              if (typeof ev.target.getPlaybackRate === 'function' && ev.target.getPlaybackRate() !== rate) {
+                ev.target.setPlaybackRate(rate);
               }
-              if (playBtn) playBtn.innerHTML = pauseSvg;
+              ctrl.setPlaying(true);
               shield.classList.add('is-started');
               setTimeout(() => {
                 if (curState === YT.PlayerState.PLAYING) shield.classList.remove('is-masked');
               }, 160);
             } else if (ev.data === YT.PlayerState.PAUSED) {
-              if (playBtn) playBtn.innerHTML = playSvg;
+              ctrl.setPlaying(false);
               shield.classList.add('is-masked');
             } else if (ev.data === YT.PlayerState.ENDED) {
-              if (playBtn) playBtn.innerHTML = playSvg;
+              ctrl.setPlaying(false);
               shield.classList.add('is-masked');
-              syncTimelineUI(0, curDuration);
+              ctrl.syncTimeline(0, curDuration);
             }
           },
           onError: () => {
@@ -1833,12 +1971,7 @@
         }
       }
     } else if (vid.tipo === 'local') {
-      wrap.appendChild(el('video', {
-        src: vid.url,
-        controls: '',
-        autoplay: '',
-        playsinline: '',
-      }));
+      mountLocalVideoPlayer(wrap, vid);
       if (externoLink) externoLink.style.display = 'none';
     }
 
@@ -2244,7 +2377,8 @@
       color: i % 3 === 0 ? '#F472B6' : i % 2 === 0 ? '#93C5FD' : '#E9D5FF',
     }));
 
-    // Trail ribbon reserved strictly for Shield Ricochet wake ("delayzinho dos fragmentos" only on shield)
+    // Trail ribbon for both kinetic mouse swipe wake ("delay da passada do mouse") and Shield Ricochet
+    const TRAIL_LIFE_CURSOR = 980;
     const TRAIL_LIFE_RICOCHET = 1350;
     const MAX_TRAIL_NODES = 240;
     const trailNodes = [];
@@ -2258,13 +2392,13 @@
     let isMouseDisintegrating = false;
     let isShieldDecaying = false;
     let disintegrateStart = 0;
-    const MOUSE_IDLE_DELAY = 380; // Quick ~0.38s pause detection before dissolving mouse cluster
-    const DISINTEGRATE_DURATION = 460; // Smooth ~0.46s dispersion & fade-out
+    const MOUSE_IDLE_DELAY = 650; // ~0.65s pause before idle disintegration begins
+    const DISINTEGRATE_DURATION = 560; // Smooth ~0.56s dispersion & fade-out
 
     function spawnTrailNode(nx, ny, vx, vy, baseR, isRicochetShot, nowTs) {
       if (reducedMotion || ny > getCutoffY()) return;
       const s = ++trailSeq;
-      const lifeMs = TRAIL_LIFE_RICOCHET;
+      const lifeMs = isRicochetShot ? TRAIL_LIFE_RICOCHET : TRAIL_LIFE_CURSOR;
       const count = isRicochetShot ? 5 : 4;
       const pieces = Array.from({ length: count }, (_, i) => {
         const ang = seeded(s * 13 + i, 50) * Math.PI * 2;
@@ -2303,6 +2437,7 @@
         vy: Math.max(-20, Math.min(20, vy)),
         bornAt: typeof nowTs === 'number' ? nowTs : performance.now(),
         lifeMs,
+        isRicochet: !!isRicochetShot,
         pieces,
       });
 
@@ -2750,7 +2885,8 @@
           shieldVelY *= 0.8;
         }
 
-        const leadRate = ricochet ? 0.88 : 0.56;
+        const driving = (active && !isMouseDisintegrating) || !!ricochet;
+        const leadRate = ricochet ? 0.88 : 0.40;
         const leadAlpha = 1 - Math.pow(1 - leadRate, dtNorm);
         leadX += (targetX - leadX) * leadAlpha;
         leadY += (targetY - leadY) * leadAlpha;
@@ -2758,18 +2894,18 @@
         bounceBurst *= Math.pow(0.84, dtNorm);
         if (bounceBurst < 0.005) bounceBurst = 0;
 
-        const radRate = targetRadius > curRadius ? (ricochet ? 0.34 : 0.28) : (isMouseDisintegrating ? 0.035 : 0.055);
+        const radRate = targetRadius > curRadius ? (ricochet ? 0.34 : 0.24) : (isMouseDisintegrating ? 0.035 : 0.055);
         curRadius += (targetRadius - curRadius) * (1 - Math.pow(1 - radRate, dtNorm));
 
         if (isMouseDisintegrating && !ricochet) {
           const elapsedDis = Math.max(0, now - disintegrateStart);
           const progressDis = Math.min(1, elapsedDis / DISINTEGRATE_DURATION);
-          // Smooth sine ease-out: shards dissolve and fade to 0
+          // Smooth sine ease-out: shards and residual swipe trail dissolve to 0
           idleDisAlpha = Math.max(0, Math.cos(progressDis * Math.PI * 0.5));
           curRadius *= Math.pow(0.955, dtNorm);
 
           // Drift shards gently outward as they disintegrate into the void
-          const drift = dtNorm * 0.95 * (0.4 + progressDis);
+          const drift = dtNorm * 0.90 * (0.4 + progressDis);
           glassShards.forEach(sh => {
             sh.ax += Math.cos(sh.angle) * drift;
             sh.ay += Math.sin(sh.angle) * drift;
@@ -2781,24 +2917,31 @@
             ch.curRot += Math.sin(tSec * ch.freqB + ch.phaseA) * 0.02 * dtNorm;
           });
 
+          // Smoothly dissolve remaining mouse trail nodes alongside the cluster
+          trailNodes.forEach(tn => {
+            if (!tn.isRicochet) tn.bornAt -= rawDt * 1.15;
+          });
+
           if (progressDis >= 1) {
             active = false;
             curRadius = 0;
             isMouseDisintegrating = false;
             hasInitAnchors = false;
+            hasTrailAnchor = false;
+            for (let i = trailNodes.length - 1; i >= 0; i--) {
+              if (!trailNodes[i].isRicochet) trailNodes.splice(i, 1);
+            }
           }
         } else {
           if (isShieldDecaying && !ricochet) {
             trailNodes.forEach(tn => {
-              tn.bornAt -= rawDt * 1.35;
+              if (tn.isRicochet) tn.bornAt -= rawDt * 1.35;
             });
           }
 
-          // Update each existing shard's independent world-space inertia anchor
-          // Shield uses staggered lag for trail; mouse stays a cohesive cluster closely following cursor
+          // Update each existing shard's independent world-space inertia anchor ("delay da passada")
           glassShards.forEach(sh => {
-            const effRate = ricochet ? sh.followRate : Math.min(0.68, 0.34 + sh.followRate * 0.65);
-            const stepA = 1 - Math.pow(1 - effRate, dtNorm);
+            const stepA = 1 - Math.pow(1 - sh.followRate, dtNorm);
             sh.ax += (leadX - sh.ax) * stepA;
             sh.ay += (leadY - sh.ay) * stepA;
             const lagX = leadX - sh.ax;
@@ -2809,8 +2952,7 @@
           });
 
           outerChunks.forEach(ch => {
-            const effRate = ricochet ? ch.followRate : Math.min(0.55, 0.28 + ch.followRate * 0.55);
-            const stepA = 1 - Math.pow(1 - effRate, dtNorm);
+            const stepA = 1 - Math.pow(1 - ch.followRate, dtNorm);
             ch.ax += (leadX - ch.ax) * stepA;
             ch.ay += (leadY - ch.ay) * stepA;
             const lagX = leadX - ch.ax;
@@ -2821,10 +2963,10 @@
           });
         }
 
-        // Continuous trail nodes exclusively during Shield Ricochet flight (no ribbon trail on mouse)
-        const spawnDist = 9;
-        const spawnRadius = shieldR * 1.08;
-        if (!!ricochet && curRadius >= 4) {
+        // Continuous trail nodes along filtered path (both mouse swipe wake & Shield Ricochet wake)
+        const spawnDist = ricochet ? 9 : 11;
+        const spawnRadius = ricochet ? shieldR * 1.08 : maxR;
+        if (driving && curRadius >= 4) {
           if (!hasTrailAnchor) {
             lastTrailX = leadX;
             lastTrailY = leadY;
@@ -2966,12 +3108,13 @@
       ctx.rect(clipX, clipY, clipW, clipH);
       ctx.clip();
 
-      // 0. Smooth decaying trail ribbon (strictly for Shield Ricochet wake)
+      // 0. Smooth decaying trail ribbon (cursor swipe wake & Shield Ricochet wake)
       trailNodes.forEach(tn => {
         const rawLife = Math.max(0, Math.min(1, 1 - (now - tn.bornAt) / tn.lifeMs));
         const holdCurve = Math.min(1, rawLife * 1.55);
-        // Smooth sine ease for ultra-gradual fade-out without abrupt steps
-        const easeLife = Math.sin(holdCurve * Math.PI * 0.5);
+        // Smooth sine ease for ultra-gradual fade-out without abrupt steps, synced with mouse disintegration
+        const disMul = (!tn.isRicochet && isMouseDisintegrating && !ricochet) ? idleDisAlpha : 1;
+        const easeLife = Math.sin(holdCurve * Math.PI * 0.5) * disMul;
         const fadeOut = 1 - rawLife;
         if (easeLife < 0.008) return;
 

@@ -612,11 +612,17 @@
             <button type="button" class="vsl-speed-btn" data-rate="2">2x</button>
           </div>
 
-          <button type="button" class="vsl-btn vsl-btn--mute" id="vslMuteBtn" aria-label="Mute / Unmute">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-          </button>
+          <div class="vsl-volume-group" id="vslVolumeGroup">
+            <button type="button" class="vsl-btn vsl-btn--mute" id="vslMuteBtn" aria-label="Mute / Unmute">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+            <div class="vsl-volume-slider-wrap">
+              <input type="range" class="vsl-volume-slider" id="vslVolumeSlider" min="0" max="100" value="100" step="1" aria-label="Volume">
+              <span class="vsl-volume-pct" id="vslVolumePct" aria-hidden="true">100%</span>
+            </div>
+          </div>
 
           <button type="button" class="vsl-btn vsl-btn--fs" id="vslFsBtn" aria-label="Fullscreen">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

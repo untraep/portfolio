@@ -614,6 +614,21 @@ window.CONTEUDO = {
           cleanPlayer: false,
           destaque: false,
         },
+        {
+          titulo: { en: "The Last of Us // Lore & Motion Edit", "pt-br": "The Last of Us // Curiosidade & Motion" },
+          tipo: "local",
+          url: "img/reels-04.mp4",
+          proporcao: "9:16",
+          capa: "img/reels-04.jpg",
+          cliente: "Reels / TikTok",
+          ano: 2025,
+          descricao: {
+            en: "Dynamic vertical storytelling exploring The Last of Us and Cordyceps lore with animated grid motion, visual cutaways, and rhythmic captions.",
+            "pt-br": "Edição vertical dinâmica explorando a lore de The Last of Us e Cordyceps com grid animado, inserções visuais e legendas rítmicas.",
+          },
+          cleanPlayer: false,
+          destaque: false,
+        },
       ],
     },
 
