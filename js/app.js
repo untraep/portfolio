@@ -1756,15 +1756,15 @@
       if (curState === 1) {
         ytCmd('pauseVideo');
         ctrl.setPlaying(false);
-        shield.classList.add('is-masked');
+        shield.classList.remove('is-masked');
         if (usingFallbackIframe) curState = 2;
       } else {
         ytCmd('playVideo');
         ctrl.setPlaying(true);
+        shield.classList.add('is-started');
+        shield.classList.remove('is-masked');
         if (usingFallbackIframe) {
           curState = 1;
-          shield.classList.add('is-started');
-          shield.classList.remove('is-masked');
         }
       }
     };
@@ -1877,14 +1877,13 @@
               }
               ctrl.setPlaying(true);
               shield.classList.add('is-started');
-              setTimeout(() => {
-                if (curState === YT.PlayerState.PLAYING) shield.classList.remove('is-masked');
-              }, 160);
+              shield.classList.remove('is-masked');
             } else if (ev.data === YT.PlayerState.PAUSED) {
               ctrl.setPlaying(false);
-              shield.classList.add('is-masked');
+              shield.classList.remove('is-masked');
             } else if (ev.data === YT.PlayerState.ENDED) {
               ctrl.setPlaying(false);
+              shield.classList.remove('is-started');
               shield.classList.add('is-masked');
               ctrl.syncTimeline(0, curDuration);
             }

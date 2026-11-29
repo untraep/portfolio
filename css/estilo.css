@@ -3889,7 +3889,7 @@ body:not(.is-gate-locked) .poster-gate {
   border: none;
 }
 
-/* Custom Clean VSL Overlay Shield (blocks YouTube branding clicks & hides pause cards) */
+/* Custom Clean VSL Overlay Shield (blocks YouTube branding clicks & keeps video visible on pause) */
 .vsl-shield {
   position: absolute;
   inset: 0;
@@ -3902,7 +3902,7 @@ body:not(.is-gate-locked) .poster-gate {
   transition: background-color 220ms ease;
 }
 
-.vsl-shield.is-masked {
+.vsl-shield.is-masked:not(.is-started) {
   background: #050609;
 }
 
@@ -3942,7 +3942,7 @@ body:not(.is-gate-locked) .poster-gate {
   pointer-events: none;
 }
 
-.vsl-shield.is-masked .vsl-shield__center {
+.vsl-shield.is-masked:not(.is-started) .vsl-shield__center {
   opacity: 1;
   transform: scale(1);
 }
