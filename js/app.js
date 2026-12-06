@@ -206,14 +206,13 @@
       tzKeyEl.textContent = currentLang === 'pt-br' ? 'FUSO HORÁRIO' : 'LOCAL TIME';
     }
 
-    const langSwitch = qs('#langSwitch');
-    if (langSwitch) {
+    qsa('.lang-switch').forEach(langSwitch => {
       qsa('.lang-switch__btn', langSwitch).forEach(btn => {
         const active = btn.dataset.lang === currentLang;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
-    }
+    });
   }
 
   function renderHero() {
@@ -1341,16 +1340,16 @@
       tzKeyEl.textContent = currentLang === 'pt-br' ? 'FUSO HORÁRIO' : 'LOCAL TIME';
     }
 
-    const langSwitch = qs('#langSwitch');
-    if (!langSwitch) return;
-    langSwitch.addEventListener('click', e => {
-      const btn = e.target.closest('.lang-switch__btn');
-      if (!btn) return;
-      const lang = btn.dataset.lang;
-      if (!lang || lang === currentLang || (lang !== 'en' && lang !== 'pt-br')) return;
-      currentLang = lang;
-      try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
-      renderAllContent();
+    qsa('.lang-switch').forEach(langSwitch => {
+      langSwitch.addEventListener('click', e => {
+        const btn = e.target.closest('.lang-switch__btn');
+        if (!btn) return;
+        const lang = btn.dataset.lang;
+        if (!lang || lang === currentLang || (lang !== 'en' && lang !== 'pt-br')) return;
+        currentLang = lang;
+        try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch (_) {}
+        renderAllContent();
+      });
     });
   }
 

@@ -445,35 +445,59 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 4px 6px 4px 10px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(17, 17, 21, 0.8);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(14, 14, 19, 0.9);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.lang-switch__icon {
+  color: var(--gold);
+  flex-shrink: 0;
+  margin-right: 3px;
 }
 
 .lang-switch__btn {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--text-muted-dark);
-  padding: 2px 5px;
-  border-radius: 4px;
-  transition: color var(--trans);
+  letter-spacing: 0.08em;
+  color: var(--text-light);
+  opacity: 0.72;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  transition: color var(--trans), background-color var(--trans), opacity var(--trans);
 }
 
 .lang-switch__btn:hover {
-  color: var(--text-light);
+  opacity: 1;
+  color: #fff;
 }
 
 .lang-switch__btn.is-active {
-  color: var(--gold);
+  opacity: 1;
+  background: var(--gold);
+  color: #09090c;
 }
 
-.lang-switch__sep {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.22);
-  user-select: none;
+.poster-gate__lang {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 30;
+}
+
+.lang-switch--gate {
+  padding: 5px 7px 5px 12px;
+  border-color: rgba(212, 175, 55, 0.5);
+  background: rgba(10, 10, 14, 0.92);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+.lang-switch--gate .lang-switch__btn {
+  font-size: 12px;
+  padding: 5px 11px;
 }
 
 .header__playhead {
